@@ -1,0 +1,86 @@
+name: academic-folio
+x-service: &service
+  build: .
+  image: academic-folio:local
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=256m,mode=1777"]
+  pids_limit: 200
+  volumes: [academic:/data]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+services:
+  web:
+    <<: *service
+    command: [web]
+    mem_limit: 128m
+    networks:
+      default: {}
+      pangolin_frontend:
+        aliases: [academic-folio-web-1]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set a long private password in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ALLOW_SELF_MESSAGE: ${ALLOW_SELF_MESSAGE:-false}
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-3000}:3000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  capture:
+    <<: *service
+    command: [capture]
+    environment:
+      MAX_MEDIA_MB: ${MAX_MEDIA_MB:-16}
+      ALLOW_SELF_MESSAGE: ${ALLOW_SELF_MESSAGE:-false}
+    volumes: [academic:/data, device:/session]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.probe", "capture"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *service
+    command: [worker]
+    environment:
+      AI_KEY: ${AI_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      MEDIA_MODEL: ${MEDIA_MODEL:-}
+      ALLOW_MEDIA_AI: ${ALLOW_MEDIA_AI:-false}
+      INPUT_USD_PER_MILLION: ${INPUT_USD_PER_MILLION:-0}
+      OUTPUT_USD_PER_MILLION: ${OUTPUT_USD_PER_MILLION:-0}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      EMAIL_TO: ${EMAIL_TO:-}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-}
+      NTFY_URL: ${NTFY_URL:-}
+      FOLIO_DASHBOARD_URL: ${FOLIO_DASHBOARD_URL:-}
+      GOOGLE_CALENDAR_ID: ${GOOGLE_CALENDAR_ID:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/calendar.json
+      OCR_LANG: eng
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.probe", "worker"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+volumes:
+  academic:
+  device:
+
+networks:
+  pangolin_frontend:
+    external: true

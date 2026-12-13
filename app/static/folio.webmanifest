@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Folio",
+  "short_name": "Folio",
+  "description": "Deadlines, digests and announcements from your class groups.",
+  "start_url": "/#today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/static/folio-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/folio-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/folio-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/#today", "icons": [{ "src": "/static/folio-192.png", "sizes": "192x192" }] },
+    { "name": "Tasks", "url": "/#tasks", "icons": [{ "src": "/static/folio-192.png", "sizes": "192x192" }] },
+    { "name": "Search", "url": "/#search", "icons": [{ "src": "/static/folio-192.png", "sizes": "192x192" }] }
+  ]
+}

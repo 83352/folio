@@ -1,0 +1,12 @@
+.env
+*.db
+*.sqlite*
+__pycache__/
+.pytest_cache/
+*.gpg
+secrets/
+.impeccable/
+.pre-redesign/
+.venv/
+handoff.md
+FOLIO-REVIEW.md

@@ -1,0 +1,13 @@
+CREATE TABLE groups(jid TEXT PRIMARY KEY,name TEXT NOT NULL,selected INTEGER DEFAULT 0,since REAL DEFAULT 0);
+CREATE TABLE messages(id INTEGER PRIMARY KEY,grp TEXT NOT NULL REFERENCES groups(jid),mid TEXT NOT NULL,revision TEXT NOT NULL,kind TEXT NOT NULL,sender TEXT,at REAL NOT NULL,received REAL NOT NULL,body TEXT NOT NULL,quoted TEXT,media BLOB,mime TEXT,filename TEXT,bytes INTEGER,blob TEXT REFERENCES blobs(hash),state TEXT DEFAULT 'queued',attempt INTEGER DEFAULT 0,retry REAL DEFAULT 0,error TEXT,digested INTEGER DEFAULT 0, UNIQUE(grp,mid,revision));
+CREATE INDEX work ON messages(state,retry);
+CREATE TABLE blobs(hash TEXT PRIMARY KEY,mime TEXT,content BLOB NOT NULL,extracted TEXT);
+CREATE TABLE items(id INTEGER PRIMARY KEY,title TEXT NOT NULL,description TEXT,category TEXT,subject TEXT,deadline TEXT,priority TEXT,confidence TEXT,action TEXT,status TEXT DEFAULT 'pending',version INTEGER DEFAULT 1,reported INTEGER DEFAULT 0,manual INTEGER DEFAULT 0);
+CREATE TABLE sources(item INTEGER REFERENCES items ON DELETE CASCADE,msg INTEGER REFERENCES messages ON DELETE CASCADE,PRIMARY KEY(item,msg));
+CREATE TABLE digests(id INTEGER PRIMARY KEY,day TEXT UNIQUE,created REAL,body TEXT);
+CREATE TABLE deliveries(id INTEGER PRIMARY KEY,key TEXT UNIQUE,channel TEXT,body TEXT,state TEXT DEFAULT 'queued',attempt INTEGER DEFAULT 0,retry REAL DEFAULT 0,error TEXT);
+CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE TABLE gaps(id INTEGER PRIMARY KEY,start REAL,finish REAL,reason TEXT);
+CREATE TABLE usage(id INTEGER PRIMARY KEY,at REAL,model TEXT,input INTEGER,output INTEGER,cost REAL);
+CREATE TABLE cache(key TEXT PRIMARY KEY,result TEXT);
+INSERT INTO settings VALUES('connection','offline');

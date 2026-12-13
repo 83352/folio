@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="description" content="Deadlines, digests and announcements from your class groups." />
+    <title>Folio</title>
+    <script src="/static/theme.js"></script>
+    <link rel="manifest" href="/static/folio.webmanifest" crossorigin="use-credentials" />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/static/folio-192.png" />
+    <link rel="preload" href="/static/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true"><span class="wordmark">Folio</span></div>
+
+    <main id="login" hidden>
+      <form id="signin" class="signin">
+        <p class="wordmark">Folio</p>
+        <p class="lede">Your class groups, read for you.</p>
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" />
+        <button class="primary">Sign in</button>
+        <p id="loginerror" class="error" role="alert"></p>
+      </form>
+    </main>
+
+    <div id="shell" hidden>
+      <header class="top">
+        <a class="wordmark" href="#today">Folio</a>
+        <nav id="nav" aria-label="Sections"></nav>
+      </header>
+      <p id="offline" class="offline" role="status" hidden></p>
+      <main id="page" tabindex="-1">
+        <h1 id="title"></h1>
+        <div id="content"></div>
+      </main>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </div>
+  </body>
+</html>
